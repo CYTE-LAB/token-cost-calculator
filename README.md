@@ -1,96 +1,69 @@
 # Token Cost Calc
 
-A lightweight macOS menu bar app for calculating token/credit costs in USD and CNY.
+A lightweight, native **macOS menu bar** calculator for converting token or credit usage into **United States Dollar (USD)** and **Chinese Yuan (CNY)** costs. It is designed for any credit-based product; it does not depend on, claim, or encode an official pricing model for a specific service.
 
-![macOS](https://img.shields.io/badge/macOS-13.0+-orange)
-![Swift](https://img.shields.io/badge/Swift-5.9-orange)
-![License](https://img.shields.io/badge/License-MIT-green)
+![macOS 13+](https://img.shields.io/badge/macOS-13.0%2B-FF4F00?logo=apple&logoColor=white)
+![Swift](https://img.shields.io/badge/Swift-5.9%2B-FF4F00?logo=swift&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-3DA639)
 
 ## Features
 
-- **Menu Bar Native** — Lives in your macOS menu bar, no Dock icon
-- **Instant Calculation** — Enter purchase amount, tokens received, and tokens used to get real-time cost breakdown
-- **USD & CNY** — Supports both currencies with automatic conversion (1 USD = 7.25 CNY)
-- **Plan Saving** — Save your subscription plan once, auto-loads on every launch
-- **Launch at Login** — Optional auto-start on system boot
-- **Localized** — English and Simplified Chinese (auto-detects system language)
-- **Lightweight** — Pure SwiftUI, ~100KB app size
+- **Native menu bar app:** Runs in the macOS menu bar and uses no Dock icon.
+- **Original SF Symbol icon:** Packages `dollarsign.ring.dashed` as a real multi-resolution `.icns` app icon rather than using the default macOS icon.
+- **Instant calculation:** Enter purchase amount, received tokens, and task usage to calculate USD and CNY task cost.
+- **Plan persistence:** Saves a plan locally and restores it on the next launch.
+- **Launch at login:** Uses Apple’s [`SMAppService.mainApp`](https://developer.apple.com/documentation/servicemanagement/smappservice/mainapp) mechanism on macOS 13 or later.
+- **Localisation:** English and Simplified Chinese resources are included; macOS selects the matching system language.
+- **Single-color native interface:** System typography, semantic macOS colors, and International Orange (`#FF4F00`) as the sole accent color.
 
-## Screenshot
-
-Click the `$` icon in your menu bar to open the calculator panel.
+> The built-in conversion rate is **1 USD = 7.25 CNY**. It is a convenient default, not live exchange-rate data or financial advice.
 
 ## Requirements
 
-- macOS 13.0 (Ventura) or later
-- Apple Silicon or Intel Mac
+- macOS 13.0 (Ventura) or later.
+- Xcode Command Line Tools with Swift 5.9 or later for source builds.
+- The included prebuilt installer is **Apple Silicon (arm64)**. Build from source on an Intel Mac to create an Intel-compatible package.
 
 ## Build from Source
 
 ```bash
 git clone https://github.com/CYTE-LAB/token-cost-calculator.git
 cd token-cost-calculator
-swift build -c release
+zsh Scripts/generate-app-icon.sh
+zsh Scripts/build-macos-app.sh
 ```
 
-The built binary will be at `.build/release/TokenCostCalc`.
+The reproducible build script creates both deliverables:
 
-### Create .app Bundle
+| Artifact | Location |
+| --- | --- |
+| Application bundle | `build/Token Cost Calc.app` |
+| Apple Silicon disk image | `build/TokenCostCalc-1.1.0-arm64.dmg` |
 
-```bash
-mkdir -p "build/Token Cost Calc.app/Contents/MacOS"
-mkdir -p "build/Token Cost Calc.app/Contents/Resources/en.lproj"
-mkdir -p "build/Token Cost Calc.app/Contents/Resources/zh-Hans.lproj"
-
-cp .build/release/TokenCostCalc "build/Token Cost Calc.app/Contents/MacOS/TokenCostCalc"
-cp TokenCostCalc/Resources/en.lproj/Localizable.strings "build/Token Cost Calc.app/Contents/Resources/en.lproj/"
-cp TokenCostCalc/Resources/zh-Hans.lproj/Localizable.strings "build/Token Cost Calc.app/Contents/Resources/zh-Hans.lproj/"
-```
-
-Create `build/Token Cost Calc.app/Contents/Info.plist`:
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>CFBundleExecutable</key>
-    <string>TokenCostCalc</string>
-    <key>CFBundleIdentifier</key>
-    <string>com.cytelab.TokenCostCalc</string>
-    <key>CFBundleName</key>
-    <string>Token Cost Calc</string>
-    <key>CFBundleVersion</key>
-    <string>1.0.0</string>
-    <key>CFBundleShortVersionString</key>
-    <string>1.0.0</string>
-    <key>LSMinimumSystemVersion</key>
-    <string>13.0</string>
-    <key>LSUIElement</key>
-    <true/>
-    <key>CFBundleDevelopmentRegion</key>
-    <string>en</string>
-    <key>CFBundleLocalizations</key>
-    <array>
-        <string>en</string>
-        <string>zh-Hans</string>
-    </array>
-</dict>
-</plist>
-```
+The packaging step embeds `AppIcon.icns`, sets `CFBundleIconFile`, validates the property list, and verifies the ad-hoc code signature before creating the disk image.
 
 ## Usage
 
-1. Click the `$` icon in the menu bar
-2. Enter your purchase amount and select currency (USD/CNY)
-3. Enter the total tokens you received
-4. Click "Save Plan" to remember these values
-5. Enter tokens used for the current task
-6. See the calculated cost instantly
+1. Open **Token Cost Calc.app**; its dashed dollar-ring icon appears in the menu bar.
+2. Enter the amount paid and select USD or CNY.
+3. Enter the total token/credit amount received.
+4. Select **Save Plan** to retain those values across future launches.
+5. Enter the token/credit amount used for the current task.
+6. Review the calculated USD and CNY cost.
+7. Optionally enable **Launch at Login**. If macOS asks for approval, confirm it in System Settings.
+
+## Verification
+
+To verify a local build, run:
+
+```bash
+codesign --verify --deep --strict --verbose=2 "build/Token Cost Calc.app"
+plutil -p "build/Token Cost Calc.app/Contents/Info.plist"
+hdiutil verify build/TokenCostCalc-1.1.0-arm64.dmg
+```
+
+The property-list output should contain both `CFBundleIconFile = AppIcon` and `LSUIElement = true`.
 
 ## License
 
-MIT License. See [LICENSE](LICENSE) for details.
-
-## Credits
-
-Built by [CYTE LAB](https://github.com/CYTE-LAB).
+[MIT License](LICENSE) © CYTE LAB.

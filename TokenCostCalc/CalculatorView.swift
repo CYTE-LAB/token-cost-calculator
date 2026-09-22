@@ -20,12 +20,7 @@ struct CalculatorView: View {
     @State private var tokensReceived: String = ""
     @State private var tokensUsed: String = ""
     @State private var showSavedFeedback: Bool = false
-    @State private var launchAtLogin: Bool = {
-        if #available(macOS 13.0, *) {
-            return (try? SMAppService.mainApp.status == .enabled) ?? false
-        }
-        return false
-    }()
+    @State private var launchAtLogin: Bool = SMAppService.mainApp.status == .enabled
     
     private let exchangeRate: Double = 7.25
     
@@ -88,7 +83,10 @@ struct CalculatorView: View {
             footerSection
         }
         .frame(width: 360)
-        .onAppear { loadPlan() }
+        .onAppear {
+            loadPlan()
+            launchAtLogin = SMAppService.mainApp.status == .enabled
+        }
     }
     
     // MARK: - Header
@@ -430,7 +428,7 @@ struct CalculatorView: View {
                 Spacer()
                 
                 Toggle("", isOn: $launchAtLogin)
-                    .onChange(of: launchAtLogin) { _, newValue in
+                    .onChange(of: launchAtLogin) { newValue in
                         toggleLaunchAtLogin(newValue)
                     }
                     .toggleStyle(.switch)
@@ -490,18 +488,17 @@ struct CalculatorView: View {
     // MARK: - Launch at Login
     
     private func toggleLaunchAtLogin(_ enabled: Bool) {
-        if #available(macOS 13.0, *) {
-            do {
-                if enabled {
-                    try SMAppService.mainApp.register()
-                } else {
-                    try SMAppService.mainApp.unregister()
-                }
-            } catch {
-                print("Failed to toggle launch at login: \(error)")
-                launchAtLogin.toggle()
+        do {
+            if enabled {
+                try SMAppService.mainApp.register()
+            } else {
+                try SMAppService.mainApp.unregister()
             }
+        } catch {
+            print("Failed to toggle launch at login: \(error)")
         }
+
+        launchAtLogin = SMAppService.mainApp.status == .enabled
     }
     
     // MARK: - Helpers
