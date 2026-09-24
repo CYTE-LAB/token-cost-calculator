@@ -1,0 +1,6 @@
+# Token Cost Calc v1.1.0 release checksums
+# Generated from the final Apple Silicon build on 2026-09-25.
+# Use on macOS: shasum -a 256 <downloaded-file>
+
+ec89d215b07befa93974044bddd02e2d702cddefb483c5d261179d9d83197a35  TokenCostCalc-1.1.0-arm64.dmg
+87ba69c20b1c822a3827e6d97f059fc14cce74a87991ba3d2e88dce4afbfb5e5  TokenCostCalc-1.1.0-arm64.app.zip
